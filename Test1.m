@@ -1,4 +1,4 @@
-function Test1(matrix, threshold)
+function [thres_2] = Test1(matrix, threshold)
 % V2
 
 % Load BSC_LSS_TaskA_vs_TaskB_group 
@@ -15,9 +15,9 @@ function Test1(matrix, threshold)
 % 100 matrices of patient data 
 %   Task: 
 %   Apply three types of thresholds: 
-%       1. p < 0.001 uncorrected
-%       2. p < 0.001 FDR - corrected
-%       3. p < 0.05 FWE - Corrected
+%       1. p < 0.001 uncorrected            ----------------- COMPLETED
+%       2. p < 0.001 FDR - corrected        ----------------- COMPLETED
+%       3. p < 0.05 FWE - Corrected         ----------------- 
 % -------------------------------------------------------------------------
 
 if nargin == 1
@@ -41,14 +41,14 @@ for i=1:N
 end
 
 % Comparison with Threshold (0.001)
-thres_1 = p<threshold;
-
+thres_1 = p<alpha;
+imagesc(thres_1);
 % Generation of Heatmap
-H1 = heatmap(double(thres_1));
-H1.XLabel = 'ROI';
-H1.YLabel = 'ROI';
-H1.Title = ['Correlation when p < ', num2str(threshold),' "Uncorrected"'];
-figure;
+% H1 = heatmap(double(thres_1));
+% H1.XLabel = 'ROI';
+% H1.YLabel = 'ROI';
+% H1.Title = ['Correlation when p < ', num2str(threshold),' "Uncorrected"'];
+% figure;
 % ----------------------------------------------------------------------
 
 % Case 2, When p<0.001 - via False Discovery Rate error correction
@@ -59,28 +59,62 @@ figure;
 % 3. Filter the matrix by the threshold 
 % 4. Generate Heat map 
 
-% Approach #1 
-p2 = p(isfinite(p));
+
+%
+% FORMAT [pID,pN] = FDR(p,q)
+% 
+% p   - vector of p-values
+% q   - False Discovery Rate level
+%
+% pID - p-value threshold based on independence or positive dependence
+% pN  - Nonparametric p-value threshold
+%______________________________________________________________________________
+% $Id: FDR.m,v 2.1 2010/08/05 14:34:19 nichols Exp $
+
+
+p2 = p(isfinite(p));  % Toss NaN's
 p2 = sort(p(:));
-V = length(p2);
-for i = 1:V
-    if p2(i) <= (i/V)*threshold
-        k = i;
-    end
-end
-kk = k/10000000;
+V = length(p);
+I = (1:V)';
 
-thres_2 = p<kk;
+cVID = 1;
+cVN = sum(1./(1:V));
+q = threshold;
+pID = p(max(find(p<=I/V*q/cVID)));
+if isempty(pID), pID=0; end
+pN = p(max(find(p<=I/V*q/cVN)));
+if isempty(pN), pN=0; end
 
-% Alternatively 
-% pID = p2(max(find(p2<=I/V*threshold)));
-% if isempty(pID), pID=0; end
 
-H2 = heatmap(double(thres_2));
-H2.XLabel = 'ROI';
-H2.YLabel = 'ROI';
-H2.Title = 'Corr when p < 0.001 (FDR Corrected)';
-figure;
+% % Approach #1 
+% p2 = p(isfinite(p));
+% p2 = sort(p2(:));
+% V = length(p2);
+% for i = 1:V
+%     if p2(i) <= (i/V)*threshold
+%         k = i;
+%     end
+% end
+% kk = k/1000000000000;
+% 
+
+
+ %thres_2 = p<pID;
+ %figure
+ %imagesc(thres_2)
+ 
+ 
+ 
+% 
+% % Alternatively 
+% % pID = p2(max(find(p2<=I/V*threshold*0.001)));
+% % if isempty(pID), pID=0; end
+% 
+% H2 = heatmap(double(thres_2));
+% H2.XLabel = 'ROI';
+% H2.YLabel = 'ROI';
+% H2.Title = 'Corr when p < 0.001 (FDR Corrected)';
+% figure;
 % ----------------------------------------------------------------------
 % 
 % % Case 3, when p < 0.05 - Family Wise Error correction
@@ -130,3 +164,45 @@ figure;
 end
 
 
+% function low = lower_triangle(matrix)
+% 
+% % ========================================================================
+% % Ruslan Masharipov, October, 2023
+% % email: ruslan.s.masharipov@gmail.com
+% % ========================================================================
+% 
+% matrix(1:1+size(matrix,1):end) = NaN;
+% low = matrix(tril(true(size(matrix)))).';
+% low(isnan(low)) = [];
+% 
+% end
+% p(1:1+size(p,1):end) = NaN;
+% low = p(tril(true(size(p)))).';
+% low(isnan(low)) = [];
+
+
+function [pID,pN] = FDR(p,q)
+% FORMAT [pID,pN] = FDR(p,q)
+% 
+% p   - vector of p-values
+% q   - False Discovery Rate level
+%
+% pID - p-value threshold based on independence or positive dependence
+% pN  - Nonparametric p-value threshold
+%______________________________________________________________________________
+% $Id: FDR.m,v 2.1 2010/08/05 14:34:19 nichols Exp $
+
+
+p = low(isfinite(low));  % Toss NaN's
+p = sort(low(:));
+V = length(low);
+I = (1:V)';
+
+cVID = 1;
+cVN = sum(1./(1:V));
+
+pID = p(max(find(p<=I/V*q/cVID)));
+if isempty(pID), pID=0; end
+pN = p(max(find(p<=I/V*q/cVN)));
+if isempty(pN), pN=0; end
+end

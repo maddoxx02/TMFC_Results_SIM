@@ -1,4 +1,4 @@
-function [matrix_FDR Nsig_FDR pval tval matrix_uncorr001 Nsig_uncorr001] = Test_1_Ref(matrix,alpha_FDR);
+function [matrix_FDR Nsig_FDR pval tval matrix_uncorr001 Nsig_uncorr001] = Test1_Ref(matrix,alpha_FDR);
 
 % ========================================================================
 % Ruslan Masharipov, October, 2023
@@ -37,7 +37,7 @@ matrix_uncorr001 = pval<0.001;
 
 Nsig_FDR = sum(lower_triangle(double(matrix_FDR)));
 Nsig_uncorr001 = sum(lower_triangle(double(matrix_uncorr001)));
-
+imagesc(matrix_FDR);
 function [pID,pN] = FDR(p,q)
 % FORMAT [pID,pN] = FDR(p,q)
 % 
